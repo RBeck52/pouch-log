@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pouch Log</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="description" content="A simple, private log of nicotine pouches. Works offline; data stays on your phone.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pouch Log">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b5159" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a3338" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="today" class="view">
+  <header class="hero">
+    <p id="t-date" class="date"></p>
+    <div id="tin" class="tin" role="status">
+      <strong id="t-count">0</strong>
+      <span id="t-label">pouches</span>
+      <b id="t-mg">0 mg</b>
+    </div>
+    <p id="t-yday" class="sub"></p>
+  </header>
+  <section class="body">
+    <p id="install" class="note" hidden>To install: tap Share, then <b>Add to Home Screen</b>. Do this before you start logging, because the installed app keeps its own separate log.</p>
+    <div id="buttons" class="logs"></div>
+    <h2>Logged today</h2>
+    <div id="t-list" class="list"></div>
+  </section>
+</main>
+
+<main id="history" class="view" hidden>
+  <header class="bar">
+    <h1>History</h1>
+    <div class="monthnav">
+      <button id="prev" class="round" aria-label="Previous month">‹</button>
+      <h2 id="h-month" aria-live="polite"></h2>
+      <button id="next" class="round" aria-label="Next month">›</button>
+    </div>
+  </header>
+  <section class="body">
+    <div class="seg" id="h-metric" role="group" aria-label="Show">
+      <button data-v="n">Pouches</button><button data-v="mg">Nicotine (mg)</button>
+    </div>
+    <div id="cal" class="cal"></div>
+    <div id="scale" class="scale"></div>
+    <div id="h-stats" class="stats"></div>
+  </section>
+</main>
+
+<main id="trends" class="view" hidden>
+  <header class="bar">
+    <h1>Trends</h1>
+    <div class="seg onbar" id="range" role="group" aria-label="Time range">
+      <button data-v="week">Week</button><button data-v="month">Month</button><button data-v="quarter">3 mo</button><button data-v="year">Year</button><button data-v="all">All</button>
+    </div>
+  </header>
+  <section class="body" id="charts"></section>
+</main>
+
+<main id="settings" class="view" hidden>
+  <header class="bar"><h1>Settings</h1></header>
+  <section class="body">
+    <h2>Your strengths</h2>
+    <p class="hint">Each one gets a button on the Today screen.</p>
+    <div id="strengths" class="chips"></div>
+    <form id="add-strength" class="row">
+      <input id="new-mg" inputmode="decimal" autocomplete="off" placeholder="Strength in mg" aria-label="Strength in mg">
+      <button class="btn">Add</button>
+    </form>
+
+    <h2>Day starts at</h2>
+    <p class="hint">Pouches logged before this time count toward the day before.</p>
+    <select id="cutoff" aria-label="Day starts at"></select>
+
+    <h2>Backup</h2>
+    <p class="hint">Your log is stored only on this phone. Deleting the app deletes it, so save a backup now and then.</p>
+    <div class="stack">
+      <button id="backup" class="btn">Save backup</button>
+      <button id="restore" class="btn quiet">Restore from backup</button>
+      <button id="csv" class="btn quiet">Export spreadsheet (CSV)</button>
+      <input id="file" type="file" accept=".json,application/json" hidden>
+    </div>
+    <p id="last-backup" class="hint"></p>
+  </section>
+</main>
+
+<nav id="tabs" aria-label="Main">
+  <button data-tab="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Today</button>
+  <button data-tab="history"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4"/></svg>History</button>
+  <button data-tab="trends"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Trends</button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>Settings</button>
+</nav>
+
+<div id="toast" role="status" hidden><span id="toast-text"></span><button id="toast-undo">Undo</button></div>
+
+<dialog id="day-sheet" aria-labelledby="d-title">
+  <div class="sheethead"><h2 id="d-title"></h2><button class="btn quiet small" data-close>Done</button></div>
+  <p id="d-sum" class="hint"></p>
+  <div id="d-list" class="list"></div>
+  <button id="d-add" class="btn">Add a pouch</button>
+</dialog>
+
+<dialog id="edit-sheet" aria-labelledby="e-title">
+  <form id="edit" novalidate>
+    <div class="sheethead"><h2 id="e-title"></h2><button type="button" class="btn quiet small" data-close>Cancel</button></div>
+    <label for="e-mg">Strength in mg</label>
+    <div id="e-quick" class="chips"></div>
+    <input id="e-mg" inputmode="decimal" autocomplete="off">
+    <label for="e-when">Date and time</label>
+    <input id="e-when" type="datetime-local">
+    <p id="e-error" class="error" role="alert"></p>
+    <button class="btn">Save</button>
+    <button type="button" id="e-delete" class="btn danger">Delete this pouch</button>
+  </form>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
